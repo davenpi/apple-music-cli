@@ -227,6 +227,38 @@ def cmd_add(args: argparse.Namespace) -> None:
     print(f"Added '{song['name']}' by {song['artist']} to '{playlist['name']}'")
 
 
+def rename_playlist(playlist_id: str, new_name: str) -> None:
+    """
+    Rename a playlist.
+
+    Parameters
+    ----------
+    playlist_id : str
+        Library playlist ID.
+    new_name : str
+        New name for the playlist.
+    """
+    resp = requests.patch(
+        f"{BASE_URL}/me/library/playlists/{playlist_id}",
+        headers=get_headers(),
+        json={"attributes": {"name": new_name}},
+    )
+    resp.raise_for_status()
+
+
+def cmd_rename(args: argparse.Namespace) -> None:
+    """Handle the rename subcommand."""
+    playlist = find_playlist_by_name(args.playlist)
+    if not playlist:
+        print(f"Playlist '{args.playlist}' not found. Your playlists:")
+        for p in list_playlists():
+            print(f"  {p['name']}")
+        sys.exit(1)
+
+    rename_playlist(playlist["id"], args.new_name)
+    print(f"Renamed '{playlist['name']}' → '{args.new_name}'")
+
+
 def cmd_bulk_add(args: argparse.Namespace) -> None:
     """Handle the bulk-add subcommand."""
     playlist = find_playlist_by_name(args.playlist)
@@ -282,6 +314,12 @@ def main() -> None:
     p_add.add_argument("-p", "--pick", type=int, help="Pick the Nth search result")
     p_add.add_argument("-y", "--auto", action="store_true", help="Auto-pick first result")
     p_add.set_defaults(func=cmd_add)
+
+    # rename
+    p_rename = sub.add_parser("rename", help="Rename a playlist")
+    p_rename.add_argument("playlist", help="Current playlist name")
+    p_rename.add_argument("new_name", help="New playlist name")
+    p_rename.set_defaults(func=cmd_rename)
 
     # bulk-add
     p_bulk = sub.add_parser("bulk-add", help="Add multiple songs to a playlist")
