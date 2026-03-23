@@ -62,6 +62,12 @@ uv run python music.py add "Afrobeat Classics" "Zombie Fela Kuti" -y
 
 # Add a song (pick the 3rd search result)
 uv run python music.py add "Afrobeat Classics" "Fela Kuti" -p 3
+
+# Bulk add multiple songs at once
+uv run python music.py bulk-add "Afrobeat Classics" \
+  "Zombie Fela Kuti" \
+  "Water No Get Enemy Fela Kuti" \
+  "Tony Allen Secret Agent"
 ```
 
 ## How it works
